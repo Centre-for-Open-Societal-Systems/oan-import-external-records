@@ -1,0 +1,136 @@
+<odoo>
+    <!-- Master data -->
+    <record id="view_import_lookup_tree" model="ir.ui.view">
+        <field name="name">g2p.import.lookup.tree</field>
+        <field name="model">g2p.import.lookup</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="category" />
+                <field name="name" />
+                <field name="code" />
+                <field name="parent_id" invisible="category not in ('zone', 'woreda', 'kebele')" />
+                <field name="active" widget="boolean_toggle" optional="hide" />
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_import_lookup_search" model="ir.ui.view">
+        <field name="name">g2p.import.lookup.search</field>
+        <field name="model">g2p.import.lookup</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="code" />
+                <field name="parent_id" />
+                <filter name="locations" string="Locations" domain="[('category', 'in', ('region', 'zone', 'woreda', 'kebele'))]" />
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]" />
+                <group expand="0" string="Group By">
+                    <filter name="group_by_category" string="Category" context="{'group_by': 'category'}" />
+                    <filter name="group_by_parent" string="Parent" context="{'group_by': 'parent_id'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_import_lookup" model="ir.actions.act_window">
+        <field name="name">Master Data</field>
+        <field name="res_model">g2p.import.lookup</field>
+        <field name="view_mode">tree</field>
+        <field name="context">{'search_default_group_by_category': 1}</field>
+    </record>
+
+    <!-- Enrichment status -->
+    <record id="view_g2p_validation_status_tree" model="ir.ui.view">
+        <field name="name">g2p.validation.status.tree</field>
+        <field name="model">g2p.validation.status</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="sequence" widget="handle" />
+                <field name="name" />
+                <field name="fold" />
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_g2p_validation_status_form" model="ir.ui.view">
+        <field name="name">g2p.validation.status.form</field>
+        <field name="model">g2p.validation.status</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="name" string="State" />
+                    <field name="fold" />
+                </group>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_g2p_validation_status" model="ir.actions.act_window">
+        <field name="name">Enrichment Status</field>
+        <field name="res_model">g2p.validation.status</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Users' regions and languages -->
+    <record id="view_partner_form_inherited" model="ir.ui.view">
+        <field name="name">res.partner.form.inherited.lang</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='lang']" position="after">
+                <field name="asigned_region" widget="many2many_tags" />
+                <field name="language_skills" widget="many2many_tags" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_g2p_ati_integration_users_tree" model="ir.ui.view">
+        <field name="name">g2p.ati.integration.users.tree</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <tree string="Integration Users">
+                <field name="name" />
+                <field name="phone" />
+                <field name="mobile" />
+                <field name="language_skills" widget="many2many_tags" />
+                <field name="asigned_region" widget="many2many_tags" />
+                <field name="user_ids" widget="many2many_tags" optional="show" />
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_g2p_ati_integration_users_form" model="ir.ui.view">
+        <field name="name">g2p.ati.integration.users.form</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <form string="Integration User">
+                <sheet>
+                    <group>
+                        <field name="name" />
+                        <field name="phone" />
+                        <field name="mobile" />
+                        <field name="language_skills" widget="many2many_tags" />
+                        <field name="asigned_region" widget="many2many_tags" />
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_g2p_ati_integration_users" model="ir.actions.act_window">
+        <field name="name">Data Integration Users</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">tree,form</field>
+        <field
+            name="view_ids"
+            eval="[(5, 0, 0),
+                (0, 0, {'view_mode': 'tree', 'view_id': ref('view_g2p_ati_integration_users_tree')}),
+                (0, 0, {'view_mode': 'form', 'view_id': ref('view_g2p_ati_integration_users_form')})]"
+        />
+        <field
+            name="domain"
+            eval="[('user_ids.groups_id', 'in', [ref('g2p_draft_publish.group_int_validator')])]"
+        />
+        <field name="context">{'create': False}</field>
+    </record>
+</odoo>

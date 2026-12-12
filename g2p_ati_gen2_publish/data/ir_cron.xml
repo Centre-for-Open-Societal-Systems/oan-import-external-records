@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo noupdate="1">
+    <record id="cron_gen2_retry_failed" model="ir.cron">
+        <field name="name">Gen2 Publish: retry failed deliveries</field>
+        <field name="model_id" ref="model_g2p_gen2_publish_log" />
+        <field name="state">code</field>
+        <field name="code">model._cron_retry_failed()</field>
+        <field name="interval_number">10</field>
+        <field name="interval_type">minutes</field>
+        <field name="numbercall">-1</field>
+        <field name="active" eval="True" />
+    </record>
+</odoo>

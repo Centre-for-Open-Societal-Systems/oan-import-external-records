@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <menuitem
+        id="menu_gen2_publish_log"
+        name="Registry Deliveries"
+        parent="g2p_ati_integrations.menu_g2p_integration_configurations"
+        action="action_gen2_publish_log"
+        sequence="30"
+    />
+    <menuitem
+        id="menu_gen2_publish_settings"
+        name="Settings"
+        parent="g2p_ati_integrations.menu_g2p_integration_configurations"
+        action="action_gen2_publish_settings"
+        sequence="90"
+        groups="base.group_system"
+    />
+</odoo>

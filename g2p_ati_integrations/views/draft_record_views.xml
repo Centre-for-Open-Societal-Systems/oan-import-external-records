@@ -1,0 +1,397 @@
+<odoo>
+    <record id="view_draft_record_form_farmer" model="ir.ui.view">
+        <field name="name">draft.record.form.farmer</field>
+        <field name="model">draft.record</field>
+        <field name="inherit_id" ref="g2p_draft_publish.view_draft_imported_record_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <button
+                    name="action_change_state"
+                    string="Change Enrichment Status"
+                    type="object"
+                    invisible="state == 'published'"
+                    groups="g2p_draft_publish.group_int_validator"
+                />
+            </xpath>
+            <xpath expr="//field[@name='addl_name']" position="replace">
+                <field name="gf_name_eng" />
+                <field name="gender" />
+                <field name="birthdate" />
+                <field name="birthdate_ec" />
+                <field name="age" />
+            </xpath>
+            <xpath expr="//group[@name='contact']" position="replace">
+                <group name="contact">
+                    <field name="phone" />
+                    <field name="region_id" options="{'no_create': True}" />
+                    <field name="zone_id" options="{'no_create': True}" domain="[('category', '=', 'zone'), ('parent_id', '=', region_id)]" />
+                    <field name="woreda_id" options="{'no_create': True}" domain="[('category', '=', 'woreda'), ('parent_id', '=', zone_id)]" />
+                    <field name="kebele_id" options="{'no_create': True}" domain="[('category', '=', 'kebele'), ('parent_id', '=', woreda_id)]" />
+                    <field name="validation_status" readonly="1" />
+                    <field name="status_remark" readonly="1" invisible="not status_remark" />
+                </group>
+            </xpath>
+            <xpath expr="//group[@name='main']" position="after">
+                <notebook name="farmer_details">
+                    <page name="personal" string="Personal">
+                        <group>
+                            <group string="Names (Amharic)">
+                                <field name="first_name_amh" />
+                                <field name="family_name_amh" />
+                                <field name="gf_name_amh" />
+                            </group>
+                            <group string="Names (Other Language)">
+                                <field name="first_name_other" />
+                                <field name="family_name_other" />
+                                <field name="gf_name_other" />
+                            </group>
+                            <group>
+                                <field name="primary_language_id" options="{'no_create': True}" />
+                                <field name="education" />
+                                <field name="martial_status" />
+                                <field name="is_disabled" />
+                            </group>
+                            <group>
+                                <field name="latitude" />
+                                <field name="longitude" />
+                            </group>
+                        </group>
+                        <group>
+                            <field name="has_personal_phone" />
+                        </group>
+                        <field name="phone_number_ids">
+                            <tree editable="bottom">
+                                <field name="sequence" widget="handle" />
+                                <field name="phone_no" />
+                                <field name="phone_type" />
+                                <field name="date_collected" />
+                            </tree>
+                        </field>
+                        <group>
+                            <field name="has_national_id" />
+                        </group>
+                        <field name="reg_ids">
+                            <tree editable="bottom">
+                                <field name="sequence" widget="handle" />
+                                <field name="id_type_id" options="{'no_create': True}" />
+                                <field name="value" />
+                                <field name="expiry_date" />
+                            </tree>
+                        </field>
+                    </page>
+                    <page name="household" string="Household">
+                        <group>
+                            <group>
+                                <field name="hh_is_household_head" />
+                                <field name="hh_income_type_ids" widget="many2many_tags" options="{'no_create': True}" />
+                                <field name="is_psnp_user" />
+                                <field name="father_included" />
+                                <field name="mother_included" />
+                            </group>
+                            <group>
+                                <field name="number_of_males_in_family" />
+                                <field name="number_of_females_in_family" />
+                                <field name="size_of_family" force_save="1" />
+                                <field
+                                    name="number_of_children_in_family"
+                                    readonly="not number_of_males_in_family and not number_of_females_in_family"
+                                />
+                                <field name="other_farmer_in_hh" />
+                                <field name="other_family_member_own_land" />
+                            </group>
+                        </group>
+                    </page>
+                    <page name="membership" string="Membership">
+                        <group>
+                            <group>
+                                <field name="is_member_of_primary_cooperative" />
+                                <field
+                                    name="primary_cooperative_id"
+                                    options="{'no_create': True}"
+                                    invisible="is_member_of_primary_cooperative != 'yes'"
+                                />
+                                <field name="is_member_of_cooperative_union" />
+                                <field
+                                    name="cooperative_union_id"
+                                    options="{'no_create': True}"
+                                    invisible="is_member_of_cooperative_union != 'yes'"
+                                />
+                            </group>
+                            <group>
+                                <field name="is_member_in_farmer_cluster" />
+                                <field
+                                    name="role_in_farmer_cluster"
+                                    invisible="is_member_in_farmer_cluster != 'yes'"
+                                />
+                                <field
+                                    name="primary_commodity_id"
+                                    options="{'no_create': True}"
+                                    invisible="is_member_in_farmer_cluster != 'yes'"
+                                />
+                            </group>
+                        </group>
+                    </page>
+                    <page name="farm" string="Farm">
+                        <group>
+                            <group>
+                                <field name="is_farmer" />
+                                <field name="farming_type" />
+                                <field name="land_ownership" />
+                                <field name="irrigation_types" />
+                            </group>
+                            <group>
+                                <field name="total_land_area" />
+                                <field name="total_land_owned_area" />
+                                <field name="total_land_rent_area" />
+                                <field name="total_land_crop_sharing_area" />
+                            </group>
+                        </group>
+                        <separator string="Land" />
+                        <field name="land_information_ids">
+                            <tree editable="bottom">
+                                <field name="sequence" widget="handle" />
+                                <field name="land_id" />
+                                <field name="total_land_area" sum="Total" />
+                                <field name="ownership_type" />
+                                <field name="land_kebele_id" options="{'no_create': True}" optional="show" />
+                                <field name="certficate_provided" optional="show" />
+                                <field name="current_land_use" optional="hide" />
+                                <field name="soil_fertility" optional="hide" />
+                                <field name="means_of_acquisition" optional="hide" />
+                                <field name="year_of_acquisition" optional="hide" />
+                                <field name="remark" optional="show" />
+                            </tree>
+                        </field>
+                        <separator string="Crops" />
+                        <field name="crop_information_ids">
+                            <tree editable="bottom">
+                                <field name="sequence" widget="handle" />
+                                <field name="crop_id" options="{'no_create': True}" />
+                                <field name="collected_gc" />
+                                <field name="collected_ec" optional="show" />
+                                <field name="season_id" options="{'no_create': True}" optional="show" />
+                                <field name="is_diseased" />
+                                <field
+                                    name="illness_type_ids"
+                                    widget="many2many_tags"
+                                    options="{'no_create': True}"
+                                    invisible="is_diseased != 'yes'"
+                                />
+                            </tree>
+                        </field>
+                        <separator string="Livestock" />
+                        <field name="livestock_information_ids">
+                            <tree editable="bottom">
+                                <field name="sequence" widget="handle" />
+                                <field name="livestock_type_id" options="{'no_create': True}" />
+                                <field name="number_of_livestock" sum="Total" />
+                                <field name="collected_gc" />
+                                <field name="collected_ec" optional="show" />
+                                <field name="season_id" options="{'no_create': True}" optional="show" />
+                                <field name="is_diseased" />
+                                <field
+                                    name="illness_type_ids"
+                                    widget="many2many_tags"
+                                    options="{'no_create': True}"
+                                    invisible="is_diseased != 'yes'"
+                                />
+                            </tree>
+                        </field>
+                        <group>
+                            <field name="crop_water_source_ids" widget="many2many_tags" options="{'no_create': True}" />
+                            <field name="livestock_water_source_ids" widget="many2many_tags" options="{'no_create': True}" />
+                        </group>
+                    </page>
+                    <page name="farm_inputs" string="Farm Inputs">
+                        <group>
+                            <group>
+                                <field name="access_to_machinery" />
+                                <field
+                                    name="machinery_type_ids"
+                                    widget="many2many_tags"
+                                    options="{'no_create': True}"
+                                    invisible="access_to_machinery != 'yes'"
+                                />
+                                <field name="do_you_use_fertilizer" />
+                                <field name="amount_fertilizer_utilized" invisible="do_you_use_fertilizer != 'yes'" />
+                                <field name="do_you_use_improved_seed" />
+                                <field name="amount_improved_seed_utilized" invisible="do_you_use_improved_seed != 'yes'" />
+                            </group>
+                            <group>
+                                <field name="do_you_use_pesticide" />
+                                <field name="amount_pesticide_utilized" invisible="do_you_use_pesticide != 'yes'" />
+                                <field name="do_you_use_insecticide" />
+                                <field name="amount_insecticide_utilized" invisible="do_you_use_insecticide != 'yes'" />
+                            </group>
+                        </group>
+                    </page>
+                    <page name="finance" string="Finance">
+                        <group>
+                            <field name="has_finance_access" />
+                            <field
+                                name="finance_access_ids"
+                                widget="many2many_tags"
+                                options="{'no_create': True}"
+                                invisible="has_finance_access != 'yes'"
+                            />
+                        </group>
+                    </page>
+                    <page name="import" string="Import">
+                        <group>
+                            <field name="import_record_id" readonly="1" />
+                            <field name="source_db_ids" widget="many2many_tags" options="{'color_field': 'color'}" />
+                        </group>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_draft_imported_farmer_record_tree" model="ir.ui.view">
+        <field name="name">draft.record.tree.farmer</field>
+        <field name="model">draft.record</field>
+        <field name="inherit_id" ref="g2p_draft_publish.view_draft_imported_record_tree" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='addl_name']" position="replace">
+                <field name="gf_name_eng" />
+                <field name="gender" optional="show" />
+            </xpath>
+            <xpath expr="//field[@name='phone']" position="after">
+                <field name="region_id" />
+                <field name="zone_id" optional="show" />
+                <field name="woreda_id" optional="show" />
+                <field name="kebele_id" optional="hide" />
+                <field name="source_db_ids" widget="many2many_tags" options="{'color_field': 'color'}" optional="show" />
+                <field name="validation_status" optional="hide" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_draft_record_search_farmer" model="ir.ui.view">
+        <field name="name">draft.record.search.farmer</field>
+        <field name="model">draft.record</field>
+        <field name="inherit_id" ref="g2p_draft_publish.view_draft_record_search" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='phone']" position="after">
+                <field name="region_id" />
+                <field name="zone_id" />
+                <field name="woreda_id" />
+                <field name="validation_status" />
+            </xpath>
+            <xpath expr="//filter[@name='group_by_state']" position="after">
+                <filter name="group_by_validation_status" string="Enrichment Status" context="{'group_by': 'validation_status'}" />
+                <filter name="group_by_region" string="Region" context="{'group_by': 'region_id'}" />
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_draft_imported_kanban" model="ir.ui.view">
+        <field name="name">draft.record.kanban</field>
+        <field name="model">draft.record</field>
+        <field name="arch" type="xml">
+            <kanban
+                default_group_by="validation_status"
+                class="o_kanban_small_column"
+                quick_create="false"
+                create="false"
+                records_draggable="0"
+            >
+                <field name="name" />
+                <field name="state" />
+                <field name="source_db_ids" />
+                <field name="status_remark" />
+                <field name="rejection_reason" />
+                <field name="create_uid" />
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="my-2 oe_kanban_global_click o_kanban_card shadow-sm border rounded p-3">
+                            <div class="o_kanban_details mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <strong class="text-primary"><field name="name" /></strong>
+                                    <field
+                                        name="state"
+                                        widget="badge"
+                                        decoration-warning="state == 'draft'"
+                                        decoration-info="state == 'submitted'"
+                                        decoration-success="state == 'published'"
+                                        decoration-danger="state == 'rejected'"
+                                    />
+                                </div>
+                                <div class="mt-2">
+                                    <field name="source_db_ids" widget="many2many_tags" options="{'color_field': 'color'}" />
+                                </div>
+                                <div class="mt-2">
+                                    <span class="text-success fw-semibold">Created by: </span>
+                                    <field name="create_uid" class="text-success fw-bold" />
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <t t-if="record.state.raw_value != 'published'">
+                                    <button
+                                        string="Change State"
+                                        type="object"
+                                        name="action_change_state"
+                                        class="btn btn-secondary btn-sm"
+                                    />
+                                </t>
+                                <t t-if="['draft', 'rejected'].includes(record.state.raw_value)">
+                                    <button string="Submit" type="object" name="action_submit" class="btn btn-success btn-sm" />
+                                </t>
+                                <t t-if="record.state.raw_value == 'submitted'">
+                                    <button
+                                        string="Publish"
+                                        type="object"
+                                        name="action_publish"
+                                        groups="g2p_draft_publish.group_int_approver"
+                                        class="btn btn-success btn-sm"
+                                    />
+                                    <button
+                                        string="Reject"
+                                        type="object"
+                                        name="action_reject"
+                                        groups="g2p_draft_publish.group_int_approver"
+                                        class="btn btn-danger btn-sm"
+                                    />
+                                </t>
+                            </div>
+                            <div class="mt-3" t-if="record.state.raw_value != 'published' and record.rejection_reason.raw_value">
+                                <strong class="text-muted">Rejection Remark: </strong>
+                                <field name="rejection_reason" />
+                            </div>
+                            <div class="mt-3" t-if="record.state.raw_value != 'published' and record.status_remark.raw_value">
+                                <strong class="text-muted">Status Remark: </strong>
+                                <field name="status_remark" />
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="change_state_wizard_view" model="ir.ui.view">
+        <field name="name">change.state.wizard.form</field>
+        <field name="model">change.state.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="draft_record_ids" invisible="1" />
+                <group>
+                    <field name="validation_status" />
+                    <field name="remark" />
+                </group>
+                <footer>
+                    <button name="change_kanban_state" string="Save Change" type="object" class="btn btn-primary" />
+                    <button string="Cancel" class="btn-secondary" special="cancel" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- The draft actions open on the enrichment kanban. -->
+    <record id="g2p_draft_publish.action_draft_imported_record" model="ir.actions.act_window">
+        <field name="view_mode">kanban,tree,form</field>
+    </record>
+    <record id="g2p_draft_publish.action_submitted_draft_imported_record" model="ir.actions.act_window">
+        <field name="view_mode">tree,kanban,form</field>
+    </record>
+</odoo>

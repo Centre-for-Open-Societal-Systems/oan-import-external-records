@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_gen2_publish_log_tree" model="ir.ui.view">
+        <field name="name">g2p.gen2.publish.log.tree</field>
+        <field name="model">g2p.gen2.publish.log</field>
+        <field name="arch" type="xml">
+            <tree create="false" decoration-success="state == 'success'" decoration-danger="state == 'failed'" decoration-warning="state == 'pending'">
+                <field name="create_date" string="Submitted At" />
+                <field name="farmer_name" />
+                <field name="draft_record_id" />
+                <field name="endpoint_url" optional="hide" />
+                <field name="attempts" />
+                <field name="http_status" />
+                <field name="correlation_id" />
+                <field name="state" widget="badge" decoration-success="state == 'success'" decoration-danger="state == 'failed'" decoration-warning="state == 'pending'" />
+                <field name="message_id" optional="hide" />
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_gen2_publish_log_form" model="ir.ui.view">
+        <field name="name">g2p.gen2.publish.log.form</field>
+        <field name="model">g2p.gen2.publish.log</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false">
+                <header>
+                    <button name="action_retry" type="object" string="Resend" class="btn-primary" invisible="state == 'success'" />
+                    <button name="action_retry" type="object" string="Resend" invisible="state != 'success'" />
+                    <field name="state" widget="statusbar" />
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="farmer_name" />
+                            <field name="draft_record_id" />
+                            <field name="message_id" />
+                            <field name="correlation_id" />
+                        </group>
+                        <group>
+                            <field name="endpoint_url" />
+                            <field name="attempts" />
+                            <field name="http_status" />
+                            <field name="ack_status" />
+                            <field name="sent_at" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Payload" name="payload">
+                            <field name="payload" widget="ace" options="{'mode': 'js'}" />
+                        </page>
+                        <page string="Response" name="response">
+                            <field name="error" />
+                            <field name="response_body" />
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gen2_publish_log_search" model="ir.ui.view">
+        <field name="name">g2p.gen2.publish.log.search</field>
+        <field name="model">g2p.gen2.publish.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="farmer_name" />
+                <field name="message_id" />
+                <field name="correlation_id" />
+                <filter name="failed" string="Failed" domain="[('state', '=', 'failed')]" />
+                <filter name="sent" string="Accepted" domain="[('state', '=', 'success')]" />
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_gen2_publish_log" model="ir.actions.act_window">
+        <field name="name">Registry Deliveries</field>
+        <field name="res_model">g2p.gen2.publish.log</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="view_draft_record_form_gen2" model="ir.ui.view">
+        <field name="name">draft.record.form.gen2</field>
+        <field name="model">draft.record</field>
+        <field name="inherit_id" ref="g2p_ati_integrations.view_draft_record_form_farmer" />
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='import']" position="inside">
+                <separator string="Registry Deliveries" invisible="not gen2_publish_log_ids" />
+                <field name="gen2_publish_log_ids" invisible="not gen2_publish_log_ids" readonly="1">
+                    <tree decoration-success="state == 'success'" decoration-danger="state == 'failed'">
+                        <field name="create_date" string="Sent At" />
+                        <field name="attempts" />
+                        <field name="http_status" />
+                        <field name="correlation_id" />
+                        <field name="state" widget="badge" />
+                    </tree>
+                </field>
+            </xpath>
+        </field>
+    </record>
+</odoo>

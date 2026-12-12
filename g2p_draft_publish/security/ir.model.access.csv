@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_draft_record_user,access_draft_record_user,model_draft_record,group_int_validator,1,1,1,1
+access_reject_wizard,group_reject_wizard_all,model_reject_wizard,group_int_validator,1,1,1,1

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.gen2.publish</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app
+                    data-string="Imported Records"
+                    string="Imported Records"
+                    name="g2p_ati_gen2_publish"
+                    logo="/g2p_ati_integrations/static/description/import.png"
+                    groups="base.group_system"
+                >
+                    <block name="g2p_ati_gen2_publish_settings" title="Gen2 Registry">
+                        <setting
+                            string="Send farmers to the Registry"
+                            help="POST farmer drafts to the Registry Partner API (/partner/ingest_data)"
+                        >
+                            <field name="gen2_publish_enabled" />
+                            <div class="content-group mt8" invisible="not gen2_publish_enabled">
+                                <field name="gen2_send_on" widget="radio" />
+                            </div>
+                        </setting>
+                        <setting string="Registry Partner API" help="Where and as whom farmers are sent">
+                            <div class="content-group">
+                                <div class="row mt8">
+                                    <label for="gen2_partner_api_url" class="col-lg-3 o_light_label" />
+                                    <field name="gen2_partner_api_url" />
+                                </div>
+                                <div class="row">
+                                    <label for="gen2_payload_format" class="col-lg-3 o_light_label" />
+                                    <field name="gen2_payload_format" />
+                                </div>
+                                <div class="row">
+                                    <label for="gen2_data_model" class="col-lg-3 o_light_label" />
+                                    <field name="gen2_data_model" />
+                                </div>
+                                <div class="row">
+                                    <label for="gen2_sender_id" class="col-lg-3 o_light_label" />
+                                    <field name="gen2_sender_id" />
+                                </div>
+                                <div class="row">
+                                    <label for="gen2_receiver_id" class="col-lg-3 o_light_label" />
+                                    <field name="gen2_receiver_id" />
+                                </div>
+                                <div class="row">
+                                    <label for="gen2_signature" class="col-lg-3 o_light_label" />
+                                    <field name="gen2_signature" />
+                                </div>
+                                <div class="row">
+                                    <label for="gen2_timeout" class="col-lg-3 o_light_label" />
+                                    <field name="gen2_timeout" />
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_gen2_publish_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'g2p_ati_gen2_publish', 'bin_size': False}</field>
+    </record>
+</odoo>

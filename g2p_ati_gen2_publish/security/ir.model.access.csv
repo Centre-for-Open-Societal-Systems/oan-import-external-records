@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gen2_publish_log_user,gen2.publish.log.user,model_g2p_gen2_publish_log,g2p_draft_publish.group_int_validator,1,0,0,0
+access_gen2_publish_log_admin,gen2.publish.log.admin,model_g2p_gen2_publish_log,g2p_draft_publish.group_int_admin,1,1,0,1
+access_gen2_publish_log_system,gen2.publish.log.system,model_g2p_gen2_publish_log,base.group_system,1,1,1,1
