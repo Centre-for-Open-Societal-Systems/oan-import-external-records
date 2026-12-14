@@ -1,0 +1,8 @@
+<odoo>
+    <data noupdate="1">
+        <record id="enrichment_started" model="g2p.validation.status">
+            <field name="name">Started</field>
+            <field name="sequence">1</field>
+        </record>
+    </data>
+</odoo>

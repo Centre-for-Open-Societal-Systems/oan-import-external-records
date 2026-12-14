@@ -1,0 +1,186 @@
+<odoo>
+    <record id="view_draft_imported_record_tree" model="ir.ui.view">
+        <field name="name">draft.record.tree</field>
+        <field name="model">draft.record</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="given_name" />
+                <field name="family_name" />
+                <field name="addl_name" />
+                <field name="phone" />
+                <field name="create_uid" string="Created By" optional="show" />
+                <field
+                    name="state"
+                    widget="badge"
+                    decoration-warning="state == 'draft'"
+                    decoration-info="state == 'submitted'"
+                    decoration-success="state == 'published'"
+                    decoration-danger="state == 'rejected'"
+                />
+                <button
+                    string="Submit"
+                    invisible="state not in ('draft', 'rejected')"
+                    type="object"
+                    name="action_submit"
+                    groups="g2p_draft_publish.group_int_validator"
+                />
+                <button
+                    string="Publish"
+                    invisible="state != 'submitted'"
+                    type="object"
+                    name="action_publish"
+                    groups="g2p_draft_publish.group_int_approver"
+                />
+                <button
+                    string="Reject"
+                    invisible="state != 'submitted'"
+                    type="object"
+                    name="action_reject"
+                    groups="g2p_draft_publish.group_int_approver"
+                />
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_draft_imported_record_form" model="ir.ui.view">
+        <field name="name">draft.record.form</field>
+        <field name="model">draft.record</field>
+        <field name="arch" type="xml">
+            <form string="Draft Record">
+                <header>
+                    <button
+                        name="action_submit"
+                        string="Submit"
+                        type="object"
+                        class="btn-primary"
+                        invisible="state not in ('draft', 'rejected')"
+                        groups="g2p_draft_publish.group_int_validator"
+                    />
+                    <button
+                        name="action_publish"
+                        string="Publish"
+                        type="object"
+                        class="btn-success"
+                        invisible="state != 'submitted'"
+                        groups="g2p_draft_publish.group_int_approver"
+                    />
+                    <button
+                        name="action_reject"
+                        string="Reject"
+                        type="object"
+                        class="btn-warning"
+                        invisible="state != 'submitted'"
+                        groups="g2p_draft_publish.group_int_approver"
+                    />
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,published" />
+                </header>
+                <sheet>
+                    <div class="oe_title mb24">
+                        <h1>
+                            <field name="name" readonly="1" placeholder="Name" />
+                        </h1>
+                    </div>
+                    <div
+                        class="alert alert-warning"
+                        role="alert"
+                        invisible="state != 'rejected' or not rejection_reason"
+                    >
+                        <strong>Rejected: </strong>
+                        <field name="rejection_reason" readonly="1" />
+                    </div>
+                    <group name="main">
+                        <group name="identity">
+                            <field name="given_name" />
+                            <field name="family_name" />
+                            <field name="addl_name" />
+                        </group>
+                        <group name="contact">
+                            <field name="phone" />
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" />
+                    <field name="activity_ids" />
+                    <field name="message_ids" />
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_draft_record_search" model="ir.ui.view">
+        <field name="name">draft.record.search</field>
+        <field name="model">draft.record</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="phone" />
+                <field name="create_uid" string="Created By" />
+                <filter name="my_records" string="My Records" domain="[('create_uid', '=', uid)]" />
+                <separator />
+                <filter name="state_draft" string="Draft" domain="[('state', '=', 'draft')]" />
+                <filter name="state_rejected" string="Rejected" domain="[('state', '=', 'rejected')]" />
+                <filter name="state_submitted" string="Submitted" domain="[('state', '=', 'submitted')]" />
+                <filter name="state_published" string="Published" domain="[('state', '=', 'published')]" />
+                <group expand="0" string="Group By">
+                    <filter name="group_by_state" string="Status" context="{'group_by': 'state'}" />
+                    <filter name="group_by_creator" string="Created By" context="{'group_by': 'create_uid'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_draft_imported_record" model="ir.actions.act_window">
+        <field name="name">Drafts</field>
+        <field name="res_model">draft.record</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', 'in', ('draft', 'rejected'))]</field>
+    </record>
+
+    <record id="action_submitted_draft_imported_record" model="ir.actions.act_window">
+        <field name="name">Submitted</field>
+        <field name="res_model">draft.record</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', '=', 'submitted')]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <record id="action_published_draft_record" model="ir.actions.act_window">
+        <field name="name">Published</field>
+        <field name="res_model">draft.record</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', '=', 'published')]</field>
+        <field name="context">{'create': False}</field>
+    </record>
+
+    <menuitem
+        id="draft_publish_main_menu"
+        name="Draft Publish"
+        action="action_draft_imported_record"
+        sequence="10"
+        web_icon="g2p_draft_publish,static/description/icon.png"
+        groups="g2p_draft_publish.group_int_validator"
+    />
+    <menuitem
+        id="menu_draft_imported_farmer_record"
+        name="Drafts"
+        parent="draft_publish_main_menu"
+        action="action_draft_imported_record"
+        sequence="10"
+    />
+    <menuitem
+        id="menu_submitted_records"
+        name="Submitted"
+        parent="draft_publish_main_menu"
+        action="action_submitted_draft_imported_record"
+        sequence="11"
+    />
+    <menuitem
+        id="menu_published_records"
+        name="Published"
+        parent="draft_publish_main_menu"
+        action="action_published_draft_record"
+        sequence="12"
+        groups="g2p_draft_publish.group_int_approver"
+    />
+</odoo>
