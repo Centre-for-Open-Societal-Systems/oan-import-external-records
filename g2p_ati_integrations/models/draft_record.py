@@ -386,7 +386,12 @@ class G2PDraftLand(models.Model):
         default="owner",
     )
     land_kebele_id = _lookup_m2o("kebele", "Kebele")
+    other_land_kebele = fields.Char(
+        string="Other Kebele", help="The land's kebele, typed when it is not in the Kebele list."
+    )
     certficate_provided = fields.Boolean(string="Certificate Provided")
+    land_certificate = fields.Binary(string="Land Certificate", attachment=True)
+    land_certificate_filename = fields.Char(string="Land Certificate File Name")
     current_land_use = fields.Char()
     soil_fertility = fields.Char()
     means_of_acquisition = fields.Char()

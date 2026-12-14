@@ -1,6 +1,6 @@
 {
     "name": "Imported Records Integration",
-    "version": "17.0.1.0.0",
+    "version": "17.0.1.1.0",
     "summary": "Review imported farmer records and turn them into farmer drafts",
     "category": "G2P",
     "description": """
@@ -15,6 +15,7 @@ zones, woredas, kebeles, crops, ...) live in this module.
         "security/ir.model.access.csv",
         "data/validation_status_data.xml",
         "data/import_lookup_data.xml",
+        "data/kebele_data.xml",
         "views/configuration_views.xml",
         "views/imported_record_views.xml",
         "views/draft_record_views.xml",

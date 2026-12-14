@@ -10,6 +10,7 @@ DEFAULTS = {
     "receiver_id": "ati-registry",
     "signature": "unsigned",
     "timeout": "30",
+    "intake_sender_id": "ati-imported-records-partner",
 }
 
 

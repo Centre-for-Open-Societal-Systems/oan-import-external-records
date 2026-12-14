@@ -51,6 +51,14 @@ docker compose down -v     # also delete the database and filestore
   `http://partner-api:8000`) and choose whether to send on publish or on submit.
   Deliveries are listed under Configurations → Registry Deliveries.
 - **Payload format** (same Settings page):
+  - **Farmer Registry intake (signed)**: each farmer becomes a new *Farmer registration*
+    intake in the Farmer Registry, through its Partner API data model
+    `IMPORTED_RECORDS_TO_FARMER_INTAKE` (contract: farmer-registry `docs/imported-records-intake.md`). The
+    message is signed RS256: set the *Partner ID* (default `ati-imported-records-partner`), the
+    *Key ID* and the *Private Key (PEM)* whose public key is registered for that
+    partner in the registry's Partner Management. The registry records the source:
+    `import_source` `Imported Records` (no id of its own), the source databases,
+    the enrichment status and the draft's creator.
   - **Farmer Registry** (default): the farmer's data goes in a `farmer_registry`
     block, grouped by farmer-registry register (`farmer`, `farmer_phones`,
     `household`, `membership_details`, `farm_inputs`, `lands`, `crops`,

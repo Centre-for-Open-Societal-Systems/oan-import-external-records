@@ -33,11 +33,11 @@
                                     <label for="gen2_payload_format" class="col-lg-3 o_light_label" />
                                     <field name="gen2_payload_format" />
                                 </div>
-                                <div class="row">
+                                <div class="row" invisible="gen2_payload_format == 'farmer_intake'">
                                     <label for="gen2_data_model" class="col-lg-3 o_light_label" />
                                     <field name="gen2_data_model" />
                                 </div>
-                                <div class="row">
+                                <div class="row" invisible="gen2_payload_format == 'farmer_intake'">
                                     <label for="gen2_sender_id" class="col-lg-3 o_light_label" />
                                     <field name="gen2_sender_id" />
                                 </div>
@@ -45,9 +45,21 @@
                                     <label for="gen2_receiver_id" class="col-lg-3 o_light_label" />
                                     <field name="gen2_receiver_id" />
                                 </div>
-                                <div class="row">
+                                <div class="row" invisible="gen2_payload_format == 'farmer_intake'">
                                     <label for="gen2_signature" class="col-lg-3 o_light_label" />
                                     <field name="gen2_signature" />
+                                </div>
+                                <div class="row" invisible="gen2_payload_format != 'farmer_intake'">
+                                    <label for="gen2_intake_sender_id" class="col-lg-3 o_light_label" />
+                                    <field name="gen2_intake_sender_id" placeholder="ati-imported-records-partner" />
+                                </div>
+                                <div class="row" invisible="gen2_payload_format != 'farmer_intake'">
+                                    <label for="gen2_intake_key_id" class="col-lg-3 o_light_label" />
+                                    <field name="gen2_intake_key_id" />
+                                </div>
+                                <div class="row" invisible="gen2_payload_format != 'farmer_intake'">
+                                    <label for="gen2_intake_private_key" class="col-lg-3 o_light_label" />
+                                    <field name="gen2_intake_private_key" widget="text" />
                                 </div>
                                 <div class="row">
                                     <label for="gen2_timeout" class="col-lg-3 o_light_label" />

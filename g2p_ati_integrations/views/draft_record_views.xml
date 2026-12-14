@@ -154,7 +154,15 @@
                                 <field name="total_land_area" sum="Total" />
                                 <field name="ownership_type" />
                                 <field name="land_kebele_id" options="{'no_create': True}" optional="show" />
+                                <field name="other_land_kebele" optional="show" invisible="land_kebele_id" />
                                 <field name="certficate_provided" optional="show" />
+                                <field name="land_certificate_filename" column_invisible="True" />
+                                <field
+                                    name="land_certificate"
+                                    widget="binary"
+                                    filename="land_certificate_filename"
+                                    optional="show"
+                                />
                                 <field name="current_land_use" optional="hide" />
                                 <field name="soil_fertility" optional="hide" />
                                 <field name="means_of_acquisition" optional="hide" />
