@@ -66,3 +66,10 @@ docker compose down -v     # also delete the database and filestore
 
 Copy the three module folders into a directory on your Odoo 17 `addons_path`,
 update the apps list and install **ATI Gen2 Publish**.
+
+## CI and deployment
+
+Jenkins builds every branch and installs the modules into a throwaway database; `develop` publishes the image to
+ECR and deploys it to dev, `staging` deploys the same image to staging, with the oan-helm chart
+`oan-import-external-records` in namespace `farmer-services`. See
+[docs/CI_AND_DEPLOYMENT.md](docs/CI_AND_DEPLOYMENT.md).
