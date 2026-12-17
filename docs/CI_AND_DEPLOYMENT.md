@@ -16,7 +16,8 @@ oan-land-api-integration's do. The Helm chart and the environments' values are i
   network, installs `g2p_ati_gen2_publish` (and with it the other two modules) into a new database in the image just
   built, and checks that all three are `installed`. Everything it starts is removed afterwards.
 * **Publish** (`develop`): `aws-ecr-creds`, `ap-south-1`, repository `eoan/import-external-records/odoo`, tag
-  `<version>-develop.<build>` (version from `g2p_ati_gen2_publish/__manifest__.py`, e.g. `17.0.1.1.0`), plus the tag
+  `<version>-develop.<build>` (version from [`init.yaml`](../init.yaml), e.g. `0.1.0`; the modules keep their own
+  versions), plus the tag
   `tree-<git tree hash>` on the same image. [`ci/ecr_repository.py`](../ci/ecr_repository.py) creates the repository
   the first time, with immutable tags and scan on push.
 * **Find the develop image** (`staging`): [`ci/tree_image.py`](../ci/tree_image.py) finds the image tagged with the
@@ -25,6 +26,14 @@ oan-land-api-integration's do. The Helm chart and the environments' values are i
 * **Deploy**: on the `oan-ci-deploy` agent, [`ci/deploy.sh`](../ci/deploy.sh) `dev|staging` clones oan-helm `main`
   and runs `helm upgrade --install oan-import-external-records` in namespace `farmer-services`, pinned to the image
   digest. Staging adds `--reset-values --atomic`.
+* **Chart** (after the deploy; UNSTABLE, not failed, when it fails): [`ci/package_chart.py`](../ci/package_chart.py),
+  the steps of oan-helm's `scripts/ci/app_chart.py` as in the other application repositories
+  (oan-helm `docs/chart-channels.md`). `develop` packages oan-helm's `charts/oan-import-external-records` (at
+  `OAN_HELM_REF`, as deployed) with the image pinned by digest, version `<init.yaml version>-develop.<build>`, and
+  publishes it to oan-helm `repository/develop/`. `staging` promotes the develop chart of the same source tree:
+  its image also gets the tag `<init.yaml version>-staging.<build>` in ECR (same digest, nothing rebuilt), and
+  the chart is published to `repository/staging/`, Rancher's `oan-staging`, from which UAT installs. Needs the
+  Jenkins credential `oan-helm-fork-token` and `helm` on the build agent.
 
 | | dev | staging (QA) |
 |---|---|---|

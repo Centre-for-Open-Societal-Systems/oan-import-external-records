@@ -218,3 +218,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ci/package_chart.py: the chart fetched from oan-helm and the packaged archive
+/helm/
+/built-chart/
