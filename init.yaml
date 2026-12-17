@@ -1,0 +1,5 @@
+# The release being worked towards (oan-helm scripts/ci/oan_version.py). A develop build is
+# <version>-develop.<BUILD_NUMBER>, its staging promotion <version>-staging.<BUILD_NUMBER>: the image tag and the version
+# of the chart published to oan-helm repository/develop/ and repository/staging/ (ci/package_chart.py).
+# The Odoo modules keep their own versions in their __manifest__.py.
+version: 0.1.0
